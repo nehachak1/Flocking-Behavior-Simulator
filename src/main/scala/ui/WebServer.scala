@@ -10,6 +10,8 @@ import upickle.default.*
 import java.awt.Color
 
 object WebServer extends cask.MainRoutes:
+  override def host: String = sys.env.getOrElse("BOIDS_HOST", "127.0.0.1")
+  override def port: Int = sys.env.get("BOIDS_PORT").map(_.toInt).getOrElse(8080)
 
   /** Paths where the static content served by the server is stored */
   private val WEB_STATIC_PATH = "src/main/www"
