@@ -8,6 +8,7 @@ import boids.*
 
 import upickle.default.*
 import java.awt.Color
+import boids.World.generateRandomBoidType
 
 object WebServer extends cask.MainRoutes:
   override def host: String = sys.env.getOrElse("BOIDS_HOST", "127.0.0.1")
@@ -77,9 +78,9 @@ object WebServer extends cask.MainRoutes:
         def rec(acc: BoidSequence, remaining: Seq[BoidData]): BoidSequence = remaining match
           case head :: tail => rec(
               BoidCons(
-                new Boid(Vector2(head.x, head.y), Vector2(head.vx, head.vy), head.size, Color(hexToRgb(head.rgbHex))),
+                new Boid(Vector2(head.x, head.y), Vector2(head.vx, head.vy), generateRandomBoidType(0 until 100), head.size, Color(hexToRgb(head.rgbHex))),
                 acc
-              ),
+              ), //some doubts about this - what should be put over here for the data sequencing?
               tail
             )
           case Nil => acc

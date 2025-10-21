@@ -17,12 +17,24 @@ object World:
     val initialSpeed = Random.between(physics.minimumSpeed, physics.maximumSpeed)
     val initialVelocity = Vector2.UnitUp.rotate(initialRotation) * initialSpeed
 
-    Boid(initialPosition, initialVelocity)
+    val boidType = generateRandomBoidType(0 until 100)
+
+    Boid(initialPosition, initialVelocity, boidType)
 
   def createRandom(numBoids: Int, physics: Physics): BoidSequence =
     (0 until numBoids).foldLeft[BoidSequence](BoidNil()) { (seq, _) =>
       BoidCons(createRandomBoid(physics), seq)
     }
+
+  def generateRandomBoidType(r: Range): BoidType = 
+    val unit = Random.between(r.start, r.end)
+    
+    if unit <= 0.1*r.end then BoidType.Hunter
+    else if unit >= 0.85*r.end then BoidType.Gatherer
+    else BoidType.Horde
+    
+    
+
 
 case class BoundingBox(
     xmin: Int,
