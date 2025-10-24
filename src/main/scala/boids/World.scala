@@ -5,7 +5,9 @@ import scala.util.Random
 import java.awt.Color
 
 class World(val physics: Physics):
-  def tick(boids: BoidSequence): BoidSequence = tickWorld(boids, physics)
+
+  var resources: Seq[Resource] = World.generateRandomResources(physics, 8) // NEHA: I'm just choosing my default 8 resources
+  def tick(boids: BoidSequence): BoidSequence = tickWorld(boids, physics, resources)
 
 object World:
   def createRandomBoid(physics: Physics): Boid =
@@ -26,6 +28,14 @@ object World:
       BoidCons(createRandomBoid(physics), seq)
     }
 
+  // NEHA: Added a method for resource generation
+  def generateRandomResources(physics: Physics, num: Int): Seq[Resource] =
+    (0 until num).map { _ =>
+      val x = Random.between(physics.limits.xmin.toFloat, physics.limits.xmax.toFloat)
+      val y = Random.between(physics.limits.ymin.toFloat, physics.limits.ymax.toFloat)
+      Resource(Vector2(x, y))
+    }
+
   def generateRandomBoidType(r: Range): BoidType = 
     val unit = Random.between(r.start, r.end)
     
@@ -33,9 +43,6 @@ object World:
     else if unit >= 0.85*r.end then BoidType.Gatherer
     else BoidType.Horde
     
-    
-
-
 case class BoundingBox(
     xmin: Int,
     xmax: Int,

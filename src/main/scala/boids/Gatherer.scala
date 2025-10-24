@@ -2,34 +2,65 @@ package boids
 
 import cs214.{BoidSequence, Vector2}
 import java.awt.Color
+import scala.util.Random
 
 /**
- * TO-DO:
-    1) DO THE FORCE RECALCULATION DEPENDENT ON THE RESOURCE WITHIN THE PERCEPTION RADIUS (IS IT PERCEPTION RADIUS, OR COULD IT BE SOMETHING ELSE? IDK)
-    2) INTRODUCE A SEPARATE OBJECT CALLED RESOURCE, WHICH IS IDENTIFIED BY THE GATHERER BOID
-    3) DEPENDING ON WHETHER THE GATHERER SEES THE RESOURCE OR NOT, IT WILL EXPERIENCE AN ATTRACTION FORCE TOWARDS THE RESOURCE AND THUS
-    BREAK FROM THE PACK
- * 
-*/
+ * A Gatherer is a Boid subtype that seeks out Resource objects.
+ * When it perceives a Resource within its perception radius, it will experience
+ * an attraction force towards that Resource (breaking from the pack).
+ * Otherwise, it follows regular boid logic (alignment, cohesion, avoidance).
+ */
 
 object Gatherers:
-    val GATHERERS_TYPE: BoidType = BoidType.Gatherer
-    val GATHERERS_SIZE: Float = 1f //TO-DO: Change the size of hunters, if necessary
-    val GATHERERS_COLOR: Color = Color.BLUE //TO-DO: Change the colour of gatherers, if necessary
+  val GATHERERS_TYPE: BoidType = BoidType.Gatherer
+  val GATHERERS_SIZE: Float = 1.0f
+  val GATHERERS_COLOR: Color = Color.BLUE // Color can be changed later if needed!
+  val RESOURCE_ATTRACTION_WEIGHT: Float = 1.5f
+  val RESOURCE_SENSE_RADIUS: Float = 120f
 
-class Gatherer (
+case class Resource(position: Vector2)
+
+/** A Gatherer boid class that overrides Boid behavior logic */
+class Gatherer(
     position: Vector2,
     velocity: Vector2,
     boidType: BoidType = Gatherers.GATHERERS_TYPE,
     size: Float = Gatherers.GATHERERS_SIZE,
-    color: Color = Gatherers.GATHERERS_COLOR,
+    color: Color = Gatherers.GATHERERS_COLOR
 ) extends Boid(position, velocity, boidType, size, color)
 
-def gatherersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs214.Vector2 = {
-    cs214.Vector2() // TO-DO: Implement the forces for the hunters (might have to change the parameters depending on what we need for its calculation)
-}
+/**
+ * Calculates the custom force for Gatherer boids.
+ * - If resources are visible within the perception radius, apply attraction toward them.
+ * - Otherwise, returns zero vector.
+ */
+def gatherersForce(
+    thisBoid: Boid,
+    boidsWithinPerceptionRadius: BoidSequence,
+    resources: Seq[Resource] = Seq.empty
+): Vector2 = 
+  if resources.isEmpty then
+    Vector2.Zero
+  else
+    // Gather all resources within sense radius
+    val visibleResources = resources.filter { r =>
+      (r.position - thisBoid.position).norm < Gatherers.RESOURCE_SENSE_RADIUS
+    }
 
-//Feel free anything else you feel is necessary for this class :)
+    if visibleResources.isEmpty then
+      Vector2.Zero
+    else
+      // Computes the attraction to the "closest" resource, scaled by distance
+      val nearest = visibleResources.minBy(r => (r.position - thisBoid.position).norm)
+      val distance = (nearest.position - thisBoid.position).norm
+      val direction = (nearest.position - thisBoid.position).normalized
 
+      // The closer the resource, the stronger the pull (inverse square formula)
+      val distanceFactor = 1.0f / math.max(distance, 1.0f).toFloat
+      val scaledAttraction = direction * (Gatherers.RESOURCE_ATTRACTION_WEIGHT * distanceFactor)
 
+      // Gatherers still have a "flocking" influence even when focused on resources
+      val mildCohesion = cohesionForce(thisBoid, boidsWithinPerceptionRadius) * 0.3f
+
+      scaledAttraction + mildCohesion
 

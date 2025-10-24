@@ -61,45 +61,56 @@ def containmentForce(thisBoid: Boid, limits: BoundingBox): cs214.Vector2 =
   new Vector2(forceX, forceY) 
   //TO-DO: USE YIGIT'S/NEHA'S IMPLEMENTATION OF THIS
 
-def totalForce(thisBoid: Boid, allBoids: BoidSequence, physics: Physics): Vector2 =
+// NEHA: ADDED THE RESOURCES PARAMETER IN totalForce, tickBoid & tickWorld
+
+def totalForce(
+    thisBoid: Boid,
+    allBoids: BoidSequence,
+    physics: Physics,
+    resources: Seq[Resource] = Seq.empty
+): Vector2 =
   val withinPerceptionRadius = boidsWithinRadius(thisBoid, allBoids, physics.perceptionRadius)
   val cohere = cohesionForce(thisBoid, withinPerceptionRadius)
   val align = alignmentForce(thisBoid, withinPerceptionRadius)
   val withinAvoidanceRadius = boidsWithinRadius(thisBoid, withinPerceptionRadius, physics.avoidanceRadius)
   val avoid = avoidanceForce(thisBoid, withinAvoidanceRadius)
   val contain = containmentForce(thisBoid, physics.limits)
+
   val boidSpecificForce = thisBoid.boidType match
     case BoidType.Hunter => huntersForce(thisBoid, withinPerceptionRadius)
     case BoidType.Horde => hordesForce(thisBoid, withinAvoidanceRadius)
-    case BoidType.Gatherer => gatherersForce(thisBoid, withinPerceptionRadius)
-    
-    
-    val total =
-      avoid * physics.avoidanceWeight +
-      cohere * physics.cohesionWeight +
-      align * physics.alignmentWeight +
-      contain * physics.containmentWeight +
-      boidSpecificForce
-  total
+    case BoidType.Gatherer => gatherersForce(thisBoid, withinPerceptionRadius, resources)
+
+  avoid * physics.avoidanceWeight +
+  cohere * physics.cohesionWeight +
+  align * physics.alignmentWeight +
+  contain * physics.containmentWeight +
+  boidSpecificForce
 
 /** Returns the given boid, one tick later */
-//NOTE: THIS IS MY (VALI'S) IMPLEMENTATION FOR TEMPORARY USE!
-def tickBoid(thisBoid: Boid, allBoids: BoidSequence, physics: Physics): Boid =
-  val acceleration = totalForce(thisBoid, allBoids, physics)
+def tickBoid(
+    thisBoid: Boid,
+    allBoids: BoidSequence,
+    physics: Physics,
+    resources: Seq[Resource] = Seq.empty
+): Boid =
+  val acceleration = totalForce(thisBoid, allBoids, physics, resources)
   val newPosition = thisBoid.position + thisBoid.velocity
   val newVelocity = thisBoid.velocity + acceleration
-  
+
   if newVelocity.norm > physics.maximumSpeed then
     val clampedVelocity = newVelocity.normalized * physics.maximumSpeed
     Boid(newPosition, clampedVelocity, thisBoid.boidType, thisBoid.size, thisBoid.color)
-  else if newVelocity.norm < physics.minimumSpeed then 
-    val clampedVelocity = newVelocity.normalized * physics.maximumSpeed
-    Boid(newPosition, new Vector2((newVelocity.x/newVelocity.norm) * physics.minimumSpeed, (newVelocity.y/newVelocity.norm) * physics.minimumSpeed),  
-    thisBoid.boidType, thisBoid.size, thisBoid.color)
-  else 
+  else if newVelocity.norm < physics.minimumSpeed then
+    val clampedVelocity = newVelocity.normalized * physics.minimumSpeed
+    Boid(newPosition, clampedVelocity, thisBoid.boidType, thisBoid.size, thisBoid.color)
+  else
     Boid(newPosition, newVelocity, thisBoid.boidType, thisBoid.size, thisBoid.color)
-  //TO-DO: USE YIGIT'S/NEHA'S IMPLEMENTATION OF THIS
 
-/** Returns all the given boids, one tick later */
-def tickWorld(allBoids: BoidSequence, physics: Physics): BoidSequence =
-  allBoids.mapBoid(x => tickBoid(x, allBoids, physics))
+/** Returns all boids, one tick later */
+def tickWorld(
+    allBoids: BoidSequence,
+    physics: Physics,
+    resources: Seq[Resource] = Seq.empty
+): BoidSequence =
+  allBoids.mapBoid(x => tickBoid(x, allBoids, physics, resources))
