@@ -1,6 +1,6 @@
 package boids
 
-import cs214.{BoidSequence, Vector2}
+import cs214.{BoidSequence, Vector2, BoidNil, BoidCons}
 import java.awt.Color
 
 /**
@@ -14,8 +14,8 @@ import java.awt.Color
 
 object Hunters:
     val HUNTERS_TYPE: BoidType = BoidType.Hunter
-    val HUNTERS_SIZE: Float = 1f
-    val HUNTERS_COLOR: Color = Color.RED
+    val HUNTERS_SIZE: Float = 1f //TO-DO: Change the size of hunters, if necessary
+    val HUNTERS_COLOR: Color = Color.RED //TO-DO: Change the colour of hunters, if necessary
 
     //Behavioral knobs
     val STEER_WEIGHT: Float = 1.0f
@@ -24,6 +24,7 @@ object Hunters:
     val PREDICTION_MAX_TAU: Float = 1.5f
     val PREFER_GATHERERS: Boolean = true
     val DESIRED_MIN_SPEED: Float = 3.0f
+    val EPS: Float = 1e-3f
 
 class Hunter (
     position: Vector2,
@@ -33,7 +34,6 @@ class Hunter (
     color: Color = Hunters.HUNTERS_COLOR,
 ) extends Boid(position, velocity, boidType, size, color)
 
-/** Hunter-specific force*/
 def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs214.Vector2 =
   //Split neighborhood into prey vs fellow hunters
   val neigh = boidsWithinPerceptionRadius.filter(b => b != thisBoid)
@@ -43,15 +43,9 @@ def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs2
   val fellows = neigh.filter(b => b.boidType == BoidType.Hunter)
 
   //Choose target
-  val maybeTarget =
+  val maybeTarget: Option[Boid] =
     if prey.isEmpty then None
-    else
-      val sorted =
-        if Hunters.PREFER_GATHERERS then
-          prey.sortBy(b => (b.boidType != BoidType.Gatherer, (b.position - thisBoid.position).norm))
-        else
-          prey.sortBy(b => (b.position - thisBoid.position).norm)
-      Some(sorted.head)
+    else Some(selectNearest(prey, thisBoid.position))
 
   //Pursuit steering with bounded prediction
   val pursuit: Vector2 = maybeTarget match
@@ -60,8 +54,7 @@ def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs2
       val relPos = target.position - thisBoid.position
       val dist = math.max(relPos.norm, Hunters.EPS).toFloat
       val vH = thisBoid.velocity.norm
-      val vT = target.velocity.norm
-      val closingSpeed = math.max(vH + 0.5f, Hunters.EPS) //Bias to keep tau reasonable even at equal speeds
+      val closingSpeed = math.max(vH + 0.5f, Hunters.EPS)
       val tauRaw = dist / closingSpeed
       val tau = math.max(Hunters.PREDICTION_MIN_TAU, math.min(Hunters.PREDICTION_MAX_TAU, tauRaw)).toFloat
 
@@ -87,4 +80,25 @@ def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs2
 
   pursuit + hunterAvoid
 
-// Feel free anything else you feel is necessary for this class :)
+//Helper function to select the nearest prey
+private def selectNearest(prey: BoidSequence, reference: Vector2): Boid =
+  def isBetter(a: Boid, b: Boid): Boolean =
+    if Hunters.PREFER_GATHERERS && (a.boidType == BoidType.Gatherer && b.boidType != BoidType.Gatherer) then true
+    else
+      val da = (a.position - reference).norm
+      val db = (b.position - reference).norm
+      da < db
+
+  @annotation.tailrec
+  def loop(seq: BoidSequence, current: Boid): Boid =
+    seq match
+      case BoidNil() => current
+      case BoidCons(head, tail) =>
+        val better = if isBetter(head, current) then head else current
+        loop(tail, better)
+
+  prey match
+    case BoidNil() => throw new NoSuchElementException("No prey found")
+    case BoidCons(head, tail) => loop(tail, head)
+
+//Feel free anything else you feel is necessary for this class :)

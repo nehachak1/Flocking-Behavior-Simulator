@@ -46,7 +46,7 @@ def hordesForce(thisBoid: Boid, boidsWithinAvoidanceRadius: BoidSequence): cs214
     val alignWithHorde : Vector2 = 
         if hordeNeighbors.isEmpty then Vector2.Zero
         else {
-            val avgVel =hordeNeighbors.mapVector2(b => b.velocity).sum / hordeNeighbors.length
+            val avgVel =hordeNeighbors.mapVector2(b => b.velocity).sum / hordeNeighbors.length.toFloat
             avgVel - thisBoid.velocity}
     val cohesion : Vector2 = hordeNeighbors.mapVector2(b =>
         {
