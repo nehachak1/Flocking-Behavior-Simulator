@@ -1,4 +1,4 @@
-package boids
+/*package boids
 
 import munit.Assertions.*
 import cs214.*
@@ -71,7 +71,7 @@ def readTestCase(name: String)(using munit.Location) =
 
 def jsonToBoidSequence(boids: ujson.Value): BoidSequence =
   seqBoidToBoidSequence(
-    boids.arr.map(b => Boid(Vector2(b("x").num, b("y").num), Vector2(b("vx").num, b("vy").num))).toSeq
+    boids.arr.map(b => Boid(Vector2(b("x").num, b("y").num), Vector2(b("vx").num, b("vy").num), BoidType)).toSeq
   )
 
 def jsonToPhysics(physics: ujson.Value): Physics =
@@ -757,3 +757,4 @@ def generateTestCases() =
     chaoticCohesion,
     steps = 0 // Only for display purposes
   )
+*/

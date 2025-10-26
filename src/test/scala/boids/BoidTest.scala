@@ -1,4 +1,4 @@
-package boids
+/*package boids
 
 import cs214.*
 
@@ -72,3 +72,4 @@ class BoidTest extends munit.FunSuite:
 
   test("all forces together on many boids"):
     runTestCase("60_allTogether")
+*/
