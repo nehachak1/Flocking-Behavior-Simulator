@@ -22,7 +22,8 @@ object Hordes:
     val PHI = 0.5f
     val DISTFACTOR = 10f
     val ANGFACTOR = 0.25f
-    val EPS: Float = 1e-3f
+    val EPS: Float = 1e-3f //VALI: This value causes the very jittery movement of the hordes
+    //val EPS: Float = 5.0f //VALI: This is the quick fix to the line above - works better, but there are still some jitters happening
 
 class Horde (
     position: Vector2,

@@ -22,6 +22,7 @@ object World:
     val boidType = generateRandomBoidType(0 until 100)
 
     Boid(initialPosition, initialVelocity, boidType)
+    
 
   def createRandom(numBoids: Int, physics: Physics): BoidSequence =
     (0 until numBoids).foldLeft[BoidSequence](BoidNil()) { (seq, _) =>

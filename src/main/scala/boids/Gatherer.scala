@@ -14,7 +14,7 @@ import scala.util.Random
 object Gatherers:
   val GATHERERS_TYPE: BoidType = BoidType.Gatherer
   val GATHERERS_SIZE: Float = 1.0f
-  val GATHERERS_COLOR: Color = Color.BLUE // Color can be changed later if needed!
+  val GATHERERS_COLOR: Color = Color.GREEN // Color can be changed later if needed!
   val RESOURCE_ATTRACTION_WEIGHT: Float = 1.5f
   val RESOURCE_SENSE_RADIUS: Float = 120f
 

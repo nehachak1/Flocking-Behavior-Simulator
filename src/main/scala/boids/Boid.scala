@@ -3,10 +3,6 @@ package boids
 import cs214.{BoidSequence, Vector2}
 import java.awt.Color
 
-object Boids:
-  val DEFAULT_SIZE: Float = 1f
-  val DEFAULT_COLOR: Color = Color.BLUE
-
 enum BoidType:
     case Hunter 
     case Horde 
@@ -16,6 +12,15 @@ case class Boid(
     position: Vector2,
     velocity: Vector2,
     boidType: BoidType,
-    size: Float = Boids.DEFAULT_SIZE,
-    color: Color = Boids.DEFAULT_COLOR,
+    size: Float,
+    color: Color
 )
+
+object Boid:
+  def apply(position: Vector2, velocity: Vector2, boidType: BoidType): Boid = 
+    val (size, color) = boidType match
+      case BoidType.Hunter => (Hunters.HUNTERS_SIZE, Hunters.HUNTERS_COLOR)
+      case BoidType.Horde => (Hordes.HORDE_SIZE, Hordes.HORDE_COLOR)
+      case BoidType.Gatherer => (Gatherers.GATHERERS_SIZE, Gatherers.GATHERERS_COLOR)
+    new Boid(position, velocity, boidType, size = size, color = color)
+    

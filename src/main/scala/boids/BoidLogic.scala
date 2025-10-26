@@ -98,6 +98,7 @@ def tickBoid(
   val newPosition = thisBoid.position + thisBoid.velocity
   val newVelocity = thisBoid.velocity + acceleration
 
+  
   if newVelocity.norm > physics.maximumSpeed then
     val clampedVelocity = newVelocity.normalized * physics.maximumSpeed
     Boid(newPosition, clampedVelocity, thisBoid.boidType, thisBoid.size, thisBoid.color)

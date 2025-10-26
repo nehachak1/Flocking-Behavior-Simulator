@@ -12,6 +12,7 @@ import boids.World.generateRandomBoidType
 
 object WebServer extends cask.MainRoutes:
   override def host: String = sys.env.getOrElse("BOIDS_HOST", "127.0.0.1")
+  //override def host: String = sys.env.getOrElse("BOIDS_HOST", "0.0.0.0") // FOR VALI'S USE (DO NOT TOUCH)
   override def port: Int = sys.env.get("BOIDS_PORT").map(_.toInt).getOrElse(8080)
 
   /** Paths where the static content served by the server is stored */
@@ -28,7 +29,7 @@ object WebServer extends cask.MainRoutes:
   private def hexToRgb(hex: String): Int =
     Integer.parseInt(hex.stripPrefix("#"), 16)
 
-  case class BoidData(x: Float, y: Float, vx: Float, vy: Float, size: Float, rgbHex: String)
+  case class BoidData(x: Float, y: Float, vx: Float, vy: Float, boidType: BoidType, size: Float, rgbHex: String) //new introduction
   given BoidDataRW: ReadWriter[BoidData] =
     readwriter[ujson.Value].bimap[BoidData](
       boid =>
@@ -37,6 +38,7 @@ object WebServer extends cask.MainRoutes:
           "y" -> boid.y,
           "vx" -> boid.vx,
           "vy" -> boid.vy,
+          "type" -> boid.boidType.toString, //new introduction
           "size" -> boid.size,
           "rgb" -> boid.rgbHex
         ),
@@ -47,8 +49,9 @@ object WebServer extends cask.MainRoutes:
           obj("y").num.toFloat,
           obj("vx").num.toFloat,
           obj("vy").num.toFloat,
-          obj.get("size").map(_.num.toFloat).getOrElse(Boids.DEFAULT_SIZE),
-          obj.get("rgb").map(_.str).getOrElse(rgbToHex(Boids.DEFAULT_COLOR.getRGB()))
+          BoidType.valueOf(obj.get("type").map(_.str).getOrElse("Horde")), //new introduction
+          obj.get("size").map(_.num.toFloat).getOrElse(1.0f),
+          obj.get("rgb").map(_.str).getOrElse(rgbToHex(Color.BLUE.getRGB()))
         )
     )
   case class Config(initialBoids: BoidSequence, physics: Physics) derives ReadWriter
@@ -66,6 +69,7 @@ object WebServer extends cask.MainRoutes:
                 head.position.y,
                 head.velocity.x,
                 head.velocity.y,
+                head.boidType, //new Introduction
                 head.size,
                 rgbToHex(head.color.getRGB())
               ) +: acc,
@@ -78,9 +82,9 @@ object WebServer extends cask.MainRoutes:
         def rec(acc: BoidSequence, remaining: Seq[BoidData]): BoidSequence = remaining match
           case head :: tail => rec(
               BoidCons(
-                new Boid(Vector2(head.x, head.y), Vector2(head.vx, head.vy), generateRandomBoidType(0 until 100), head.size, Color(hexToRgb(head.rgbHex))),
+                new Boid(Vector2(head.x, head.y), Vector2(head.vx, head.vy), head.boidType, head.size, Color(hexToRgb(head.rgbHex))),
                 acc
-              ), //some doubts about this - what should be put over here for the data sequencing?
+              ), //some doubts about this - what should be put over here for the data sequencing? - RESOLVED
               tail
             )
           case Nil => acc

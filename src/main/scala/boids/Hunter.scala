@@ -24,7 +24,9 @@ object Hunters:
     val PREDICTION_MAX_TAU: Float = 1.5f
     val PREFER_GATHERERS: Boolean = true
     val DESIRED_MIN_SPEED: Float = 3.0f
-    val EPS: Float = 1e-3f
+    val EPS: Float = 1e-3f //VALI: This value causes the very jittery movement of the hunters
+    //val EPS: Float = 5.0f //VALI: This is the quick fix to the line above - works better, but there are still some jitters happening
+
 
 class Hunter (
     position: Vector2,
