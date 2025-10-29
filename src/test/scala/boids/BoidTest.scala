@@ -1,16 +1,26 @@
-/*package boids
+package boids
 
 import cs214.*
 
 class BoidTest extends munit.FunSuite:
 
+  test("world with single horde, no forces"):
+    runTestCase("70_singleHordeNoForces")
+
+  test("world with single gatherer, no forces"):
+    runTestCase("71_singleGathererNoForces")
+  
+  test("wolrd with single hunter, no forces"):
+    runTestCase("72_singleHunterNoForces")
+
+  /*
   test("world with single boid, no forces"):
     runTestCase("00_singleBoidNoForces")
-
+  
   test("world with three boids, no forces"):
-    runTestCase("01_threeBoidsNoForces")
+    runTestCase("01_threeBoidsNoForces")*/
 
-  test("avoidance doesn't affect lone boid"):
+  /*test("avoidance doesn't affect lone boid"):
     runTestCase("10_singleBoidAvoidance")
 
   test("avoidance between two boids face-to-face"):

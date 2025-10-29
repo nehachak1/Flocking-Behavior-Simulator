@@ -1,4 +1,4 @@
-/*package boids
+package boids
 
 import munit.Assertions.*
 import cs214.*
@@ -69,9 +69,30 @@ def readTestCase(name: String)(using munit.Location) =
         os.read(os.pwd / "labs" / "boids" / relPath)
   ujson.read(testCaseRaw)
 
+/*def jsonToBoidSequence(boids: ujson.Value): BoidSequence =
+  seqBoidToBoidSequence(
+    boids.arr.map(b => Boid(Vector2(b("x").num, b("y").num), Vector2(b("vx").num, b("vy").num), , b(1f).num, b("color").str)).toSeq
+  )*/
+
 def jsonToBoidSequence(boids: ujson.Value): BoidSequence =
   seqBoidToBoidSequence(
-    boids.arr.map(b => Boid(Vector2(b("x").num, b("y").num), Vector2(b("vx").num, b("vy").num), BoidType)).toSeq
+    boids.arr.map(b => {
+      val position = Vector2(b("x").num, b("y").num)
+      val velocity = Vector2(b("vx").num, b("vy").num)
+      val boidType = BoidType.valueOf(b("type").str)
+
+      // Optional color from JSON, fallback to default from type
+      val color = b.obj.get("color") match {
+        case Some(c) => Color.decode(c.str) // expects "#RRGGBB"
+        case None => boidType match
+          case BoidType.Hunter => Hunters.HUNTERS_COLOR
+          case BoidType.Horde => Hordes.HORDE_COLOR
+          case BoidType.Gatherer => Gatherers.GATHERERS_COLOR
+      }
+
+      Boid(position, velocity, boidType, size = 1f, color = color)
+      }
+    ).toSeq
   )
 
 def jsonToPhysics(physics: ujson.Value): Physics =
@@ -102,8 +123,11 @@ def seqBoidToJson(boids: Seq[Boid]) =
       Some("y" -> ujson.Num(b.position.y)),
       Some("vx" -> ujson.Num(b.velocity.x)),
       Some("vy" -> ujson.Num(b.velocity.y)),
-      if b.size != Boids.DEFAULT_SIZE then Some("size" -> ujson.Num(b.size)) else None,
-      if b.color != Boids.DEFAULT_COLOR then Some("rgb" -> ujson.Str(rgbToHex(b.color.getRGB()))) else None
+      Some("type" -> ujson.Str(b.boidType.toString)),
+      if b.size != Boid.apply(b.position, b.velocity, b.boidType).size then Some("size" -> ujson.Num(b.size)) else None,
+      Some("color" -> ujson.Str(rgbToHex(b.color.getRGB())))
+      //if b.size != Boid.apply(b.position, b.velocity, b.boidType).size then Some("size" -> ujson.Num(b.size)) else None,
+      //if b.color != Boid.apply(b.position, b.velocity, b.boidType).color then Some("rgb" -> ujson.Str(rgbToHex(b.color.getRGB()))) else None
     )
     ujson.Obj.from(jsonFields.filter(_.isDefined).map(_.get).toSeq)
   )
@@ -135,10 +159,30 @@ def generateTestCases() =
     containmentWeight = 0f
   )
   generateTestCase(
+    "70_singleHordeNoForces",
+    Seq(Horde(Vector2(1, -45), Vector2(2, 3))),
+    noForces
+  )
+
+  generateTestCase(
+    "71_singleGathererNoForces",
+    Seq(Gatherer(Vector2(1, -45), Vector2(2, 3))),
+    noForces
+  )
+
+  generateTestCase(
+    "72_singleHunterNoForces",
+    Seq(Hunter(Vector2(1, -45), Vector2(2, 3))),
+    noForces
+  )
+
+  /*
+  generateTestCase(
     "00_singleBoidNoForces",
     Seq(Boid(Vector2(1, -45), Vector2(2, 3))),
     noForces
   )
+  
   generateTestCase(
     "01_threeBoidsNoForces",
     Seq(
@@ -147,9 +191,9 @@ def generateTestCases() =
       Boid(Vector2(100, 49), Vector2(-2, -2))
     ),
     noForces
-  )
+  )*/
 
-  val onlyAvoidance = Physics(
+  /*val onlyAvoidance = Physics(
     limits = Physics.defaultLimits,
     // set min and max speed so that they won't affect the tests
     minimumSpeed = 0f,
@@ -376,6 +420,10 @@ def generateTestCases() =
     allTogether,
     steps = 200
   )
+
+  Resource(Vector2(12, 43))
+  Gatthrer(.......)
+  
 
   val chaoticCohesion = Physics(
     limits = BoundingBox(0, 1000, 0, 700),
