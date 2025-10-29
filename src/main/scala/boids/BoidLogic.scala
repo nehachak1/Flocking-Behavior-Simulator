@@ -8,18 +8,16 @@ def boidsWithinRadius(thisBoid: Boid, boids: BoidSequence, radius: Float): BoidS
 
 //NOTE: THIS IS MY (VALI'S) IMPLEMENTATION FOR TEMPORARY USE!
 def cohesionAlignmentAbstraction (positionOrVelocity: Boolean): (Boid, BoidSequence) => cs214.Vector2 = 
-  def coAlAb (thisBoid: Boid, boidsWithinXRadius: BoidSequence): cs214.Vector2 = 
+  def cohesionAlignment (thisBoid: Boid, boidsWithinXRadius: BoidSequence): cs214.Vector2 = 
     if boidsWithinXRadius.isEmpty then cs214.Vector2.Zero
     else boidsWithinXRadius.filter(b => b != thisBoid && (thisBoid.position - b.position).norm != 0)
     .mapVector2{b => {
       if positionOrVelocity then b.position - thisBoid.position
       else b.velocity - thisBoid.velocity
     }}.sum./(boidsWithinXRadius.length.toFloat)
-  coAlAb
-  //TO-DO: TO REMOVE ONCE YIGIT'S/NEHA'S IMPLEMENTATION IS USED
+  cohesionAlignment
 
 /** Force pushing boids away from each other */
-//NOTE: THIS IS MY (VALI'S) IMPLEMENTATION FOR TEMPORARY USE!
 def avoidanceForce(thisBoid: Boid, boidsWithinAvoidanceRadius: BoidSequence): cs214.Vector2 =
   if boidsWithinAvoidanceRadius.isEmpty then cs214.Vector2.Zero
   else 
@@ -32,22 +30,16 @@ def avoidanceForce(thisBoid: Boid, boidsWithinAvoidanceRadius: BoidSequence): cs
       val force = new Vector2(direction.x*magnitude, direction.y*magnitude)
       force
     }).sum
-  //TO-DO: USE YIGIT'S/NEHA'S IMPLEMENTATION OF THIS
 
 /** Force pushing boids towards each other */
-//NOTE: THIS IS MY (VALI'S) IMPLEMENTATION FOR TEMPORARY USE!
 def cohesionForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs214.Vector2 =
   cohesionAlignmentAbstraction(true)(thisBoid, boidsWithinPerceptionRadius)
-  //TO-DO: USE YIGIT'S/NEHA'S IMPLEMENTATION OF THIS
 
 /** Force pushing boids to align with the direction of their neighbors */
-//NOTE: THIS IS MY (VALI'S) IMPLEMENTATION FOR TEMPORARY USE!
 def alignmentForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs214.Vector2 =
   cohesionAlignmentAbstraction(false)(thisBoid, boidsWithinPerceptionRadius) 
-  //TO-DO: USE YIGIT'S/NEHA'S IMPLEMENTATION OF THIS
 
 /** Force keeping boids within simulation bounds */
-//NOTE: THIS IS MY (VALI'S) IMPLEMENTATION FOR TEMPORARY USE!
 def containmentForce(thisBoid: Boid, limits: BoundingBox): cs214.Vector2 =
   var forceX = 0.0
   var forceY = 0.0
@@ -58,8 +50,7 @@ def containmentForce(thisBoid: Boid, limits: BoundingBox): cs214.Vector2 =
   if (thisBoid.position.y < limits.ymin) then forceY = 1.0
   else if (thisBoid.position.y > limits.ymax) then forceY = -1.0
 
-  new Vector2(forceX, forceY) 
-  //TO-DO: USE YIGIT'S/NEHA'S IMPLEMENTATION OF THIS
+  new Vector2(forceX, forceY)
 
 // NEHA: ADDED THE RESOURCES PARAMETER IN totalForce, tickBoid & tickWorld
 
@@ -76,16 +67,22 @@ def totalForce(
   val avoid = avoidanceForce(thisBoid, withinAvoidanceRadius)
   val contain = containmentForce(thisBoid, physics.limits)
 
+  //val tempBoidForce = 0.001f
+
   val boidSpecificForce = thisBoid.boidType match
     case BoidType.Hunter => huntersForce(thisBoid, withinPerceptionRadius)
     case BoidType.Horde => hordesForce(thisBoid, withinAvoidanceRadius)
     case BoidType.Gatherer => gatherersForce(thisBoid, withinPerceptionRadius, resources)
 
-  avoid * physics.avoidanceWeight +
+
+  val totalForce = avoid * physics.avoidanceWeight +
   cohere * physics.cohesionWeight +
   align * physics.alignmentWeight +
   contain * physics.containmentWeight +
   boidSpecificForce
+  //println(s"BOID = $thisBoid; FORCE = $totalForce")
+
+  totalForce
 
 /** Returns the given boid, one tick later */
 def tickBoid(
@@ -95,6 +92,7 @@ def tickBoid(
     resources: Seq[Resource] = Seq.empty
 ): Boid =
   val acceleration = totalForce(thisBoid, allBoids, physics, resources)
+  //println(s"BOID = $thisBoid; ACCELERATION = $acceleration")
   val newPosition = thisBoid.position + thisBoid.velocity
   val newVelocity = thisBoid.velocity + acceleration
 
