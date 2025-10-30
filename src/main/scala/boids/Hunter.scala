@@ -14,19 +14,15 @@ import java.awt.Color
 
 object Hunters:
     val HUNTERS_TYPE: BoidType = BoidType.Hunter
-    val HUNTERS_SIZE: Float = 1f //TO-DO: Change the size of hunters, if necessary
-    val HUNTERS_COLOR: Color = Color.RED //TO-DO: Change the colour of hunters, if necessary
-
-    //Behavioral knobs
+    val HUNTERS_SIZE: Float = 1f 
+    val HUNTERS_COLOR: Color = Color.RED 
     val STEER_WEIGHT: Float = 1.0f
     val SAME_HUNTER_AVOID_WEIGHT: Float = 0.6f
     val PREDICTION_MIN_TAU: Float = 0.1f
     val PREDICTION_MAX_TAU: Float = 1.5f
     val PREFER_GATHERERS: Boolean = true
     val DESIRED_MIN_SPEED: Float = 3.0f
-    val EPS: Float = 1e-3f //VALI: This value causes the very jittery movement of the hunters
-    //val EPS: Float = 5.0f //VALI: This is the quick fix to the line above - works better, but there are still some jitters happening
-
+    val EPS: Float = 1e-3f 
 
 class Hunter (
     position: Vector2,
@@ -103,4 +99,3 @@ private def selectNearest(prey: BoidSequence, reference: Vector2): Boid =
     case BoidNil() => throw new NoSuchElementException("No prey found")
     case BoidCons(head, tail) => loop(tail, head)
 
-//Feel free anything else you feel is necessary for this class :)

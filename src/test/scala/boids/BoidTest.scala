@@ -1,9 +1,10 @@
-/*package boids
+package boids
 
 import cs214.*
 
 class BoidTest extends munit.FunSuite:
 
+  /*
   test("world with single boid, no forces"):
     runTestCase("00_singleBoidNoForces")
 
@@ -72,4 +73,11 @@ class BoidTest extends munit.FunSuite:
 
   test("all forces together on many boids"):
     runTestCase("60_allTogether")
-*/
+
+  */  
+
+  test("gatherer moves toward nearby resource"):
+    runTestCase("70_gathererAttraction")
+
+  test("gatherer remains still when no resource visible"):
+    runTestCase("71_gathererNoResource")

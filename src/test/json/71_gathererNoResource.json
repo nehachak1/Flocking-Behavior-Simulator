@@ -1,0 +1,27 @@
+{
+  "initialBoids": [
+    { "x": 0, "y": 0, "vx": 0, "vy": 0 }
+  ],
+  "physics": {
+    "limits": { "xmin": -500, "xmax": 500, "ymin": -350, "ymax": 350 },
+    "minimumSpeed": 0,
+    "maximumSpeed": 5,
+    "perceptionRadius": 200,
+    "avoidanceRadius": 35,
+    "avoidanceWeight": 0,
+    "cohesionWeight": 0,
+    "alignmentWeight": 0,
+    "containmentWeight": 0
+  },
+  "resources": [
+    { "x": 500, "y": 0 }
+  ],
+  "reference": [
+    [ { "x": 0, "y": 0, "vx": 0, "vy": 0 } ],
+    [ { "x": 0, "y": 0, "vx": 0, "vy": 0 } ],
+    [ { "x": 0, "y": 0, "vx": 0, "vy": 0 } ]
+  ]
+}
+
+
+
