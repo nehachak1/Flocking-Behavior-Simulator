@@ -79,33 +79,45 @@ def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs2
   val pursuit: Vector2 = maybeTarget match
     case None => Vector2.Zero
     case Some(target) =>
-      val relPos = target.position - thisBoid.position
-      val dist = math.max(relPos.norm, Hunters.EPS).toFloat
-      val vH = thisBoid.velocity.norm
-      val closingSpeed = math.max(vH + 0.02f, Hunters.EPS)
-      val tauRaw = dist / closingSpeed
-      val tau = math.max(Hunters.PREDICTION_MIN_TAU, math.min(Hunters.PREDICTION_MAX_TAU, tauRaw)).toFloat
+      // local tunables for readability + tweakability
+      val minEps: Float = Hunters.EPS
+      val speedBias: Float = 0.02f
+      val minTau: Float = Hunters.PREDICTION_MIN_TAU
+      val maxTau: Float = Hunters.PREDICTION_MAX_TAU
+      val desiredMinSpeed: Float = Hunters.DESIRED_MIN_SPEED
+      val steerWeight: Float = Hunters.STEER_WEIGHT
 
-      val predicted = target.position + target.velocity * tau
+      val relPos = target.position - thisBoid.position
+      val dist = math.max(relPos.norm, minEps).toFloat
+      val vH = thisBoid.velocity.norm
+      val closingSpeed = math.max(vH + speedBias, minEps)
+      val tauRaw = dist / closingSpeed
+      val tauClamped = math.min(maxTau, math.max(minTau, tauRaw)).toFloat
+
+      val predicted = target.position + target.velocity * tauClamped
       val toPred = predicted - thisBoid.position
 
-      if toPred.norm <= Hunters.EPS then Vector2.Zero
+      if toPred.norm <= minEps then Vector2.Zero
       else
-        val desiredSpeed = math.max(vH, Hunters.DESIRED_MIN_SPEED)
+        val desiredSpeed = math.max(vH, desiredMinSpeed)
         val desired = toPred.normalized * desiredSpeed
-        val steer = (desired - thisBoid.velocity) * Hunters.STEER_WEIGHT
+        val steer = (desired - thisBoid.velocity) * steerWeight
         steer
 
   // Add a soft repulsion between other Hunters
   val hunterAvoid: Vector2 =
     if fellows.isEmpty then Vector2.Zero
     else
+      val minEps: Float = Hunters.EPS
+      val invDistScale: Float = 1.0f
+      val sameHunterAvoidWeight: Float = Hunters.SAME_HUNTER_AVOID_WEIGHT
+
       val contrib = fellows.mapVector2 { b =>
         val delta = thisBoid.position - b.position
-        val d = math.max(delta.norm, Hunters.EPS).toFloat
-        delta.normalized * (1.0f / d)
+        val d = math.max(delta.norm, minEps).toFloat
+        delta.normalized * (invDistScale / d)
       }.sum
-      contrib * Hunters.SAME_HUNTER_AVOID_WEIGHT
+      contrib * sameHunterAvoidWeight
 
   pursuit + hunterAvoid
 
