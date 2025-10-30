@@ -61,17 +61,23 @@ def totalForce(
     resources: Seq[Resource] = Seq.empty
 ): Vector2 =
   val withinPerceptionRadius = boidsWithinRadius(thisBoid, allBoids, physics.perceptionRadius)
-  val cohere = cohesionForce(thisBoid, withinPerceptionRadius)
-  val align = alignmentForce(thisBoid, withinPerceptionRadius)
+  val cohere = thisBoid.boidType match 
+    case boids.BoidType.Horde => hordeCohesionForce(thisBoid,withinPerceptionRadius)
+    case _ => cohesionForce(thisBoid, withinPerceptionRadius)
+  val align = thisBoid.boidType match 
+    case boids.BoidType.Horde => hordeAlignmentForce(thisBoid,withinPerceptionRadius)
+    case _ => alignmentForce(thisBoid, withinPerceptionRadius)
   val withinAvoidanceRadius = boidsWithinRadius(thisBoid, withinPerceptionRadius, physics.avoidanceRadius)
-  val avoid = avoidanceForce(thisBoid, withinAvoidanceRadius)
+  val avoid = thisBoid.boidType match 
+    case boids.BoidType.Horde => hordeAvoidanceForce(thisBoid,withinAvoidanceRadius)
+    case _ => avoidanceForce(thisBoid, withinAvoidanceRadius)
   val contain = containmentForce(thisBoid, physics.limits)
 
   //val tempBoidForce = 0.001f
 
   val boidSpecificForce = thisBoid.boidType match
     case BoidType.Hunter => huntersForce(thisBoid, withinPerceptionRadius)
-    case BoidType.Horde => hordesForce(thisBoid, withinAvoidanceRadius)
+    case BoidType.Horde => hordeSpecificForce(thisBoid, withinAvoidanceRadius)
     case BoidType.Gatherer => gatherersForce(thisBoid, withinPerceptionRadius, resources)
 
 

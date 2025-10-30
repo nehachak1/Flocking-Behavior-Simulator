@@ -43,7 +43,7 @@ def hordeSpecificForce(thisBoid: Boid, boidsWithinAvoidanceRadius: BoidSequence)
         dist/(safeDivisionFactor*safeDivisionFactor)
         }).sum
 }
-def containmentForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+def hordeCohesionForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
     {
         val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
         hordeNeighbors.mapVector2(b =>
@@ -63,9 +63,9 @@ def containmentForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence)
             val distAndAng = (distComponent*angComponent).toFloat
             val inOutMultiplier = if distNorm > SPACING then -1 else 1
             distVector * distAndAng * inOutMultiplier.toFloat
-        }}).sum
+        }}).sum *0.1f
     }
-def avoidanceForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+def hordeAvoidanceForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
     {
         val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
         if hordeNeighbors.isEmpty then Vector2.Zero
@@ -75,12 +75,12 @@ def avoidanceForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) :
         if distanceForSeparation > Hordes.HORDE_SEPARATION_RADIUS then Vector2.Zero else (thisBoid.position - b.position)/(divisionFactor*divisionFactor)
     }).sum
     }
-def alignmentForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+def hordeAlignmentForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
     val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))  
     if hordeNeighbors.length == 0 then Vector2.Zero
         else {
             val avgVel =hordeNeighbors.mapVector2(b => b.velocity).sum / hordeNeighbors.length.toFloat
-            avgVel - thisBoid.velocity}
+            avgVel - thisBoid.velocity} / 10f
 
 
 //Feel free anything else you feel is necessary for this class :)
