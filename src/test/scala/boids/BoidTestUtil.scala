@@ -58,23 +58,47 @@ def readTestCase(name: String)(using munit.Location) =
 
 def jsonToBoidSequence(boids: ujson.Value): BoidSequence =
   seqBoidToBoidSequence(
-    boids.arr.map(b => {
+    boids.arr.map { b =>
       val position = Vector2(b("x").num, b("y").num)
       val velocity = Vector2(b("vx").num, b("vy").num)
-      val boidType = BoidType.valueOf(b("type").str)
 
-      // Optional color from JSON, fallback to default from type
-      val color = b.obj.get("color") match {
-        case Some(c) => Color.decode(c.str) // expects "#RRGGBB"
-        case None => boidType match
-          case BoidType.Hunter => Hunters.HUNTERS_COLOR
-          case BoidType.Horde => Hordes.HORDE_COLOR
-          case BoidType.Gatherer => Gatherers.GATHERERS_COLOR
-      }
+      // Handle both "type" and "boidType" keys (case-insensitive)
+      val typeKeyOpt =
+        b.obj.get("type")
+          .orElse(b.obj.get("boidType"))
+          .orElse(b.obj.get("Type"))
 
-      Boid(position, velocity, boidType, size = 1f, color = color)
-      }
-    ).toSeq
+      val boidType =
+        typeKeyOpt match
+          case Some(t) =>
+            try BoidType.valueOf(t.str)
+            catch case _: Exception =>
+              println(s"[WARN] Unknown boid type '${t.str}', defaulting to Horde")
+              BoidType.Horde
+          case None =>
+            println(s"[WARN] Missing 'type' field in boid JSON, defaulting to Horde")
+            BoidType.Horde
+
+      // Optional color: fallback to default color for type
+      val color =
+        b.obj.get("color") match
+          case Some(c) => Color.decode(c.str)
+          case None => boidType match
+            case BoidType.Hunter    => Hunters.HUNTERS_COLOR
+            case BoidType.Horde     => Hordes.HORDE_COLOR
+            case BoidType.Gatherer  => Gatherers.GATHERERS_COLOR
+
+      // Optional size: fallback to per-type constant
+      val size =
+        b.obj.get("size") match
+          case Some(s) => s.num.toFloat
+          case None => boidType match
+            case BoidType.Hunter    => Hunters.HUNTERS_SIZE
+            case BoidType.Horde     => Hordes.HORDE_SIZE
+            case BoidType.Gatherer  => Gatherers.GATHERERS_SIZE
+
+      Boid(position, velocity, boidType, size, color)
+    }.toSeq
   )
 
 def jsonToPhysics(physics: ujson.Value): Physics =
