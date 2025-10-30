@@ -21,8 +21,8 @@ case class Boid(
 object Boid:
   def apply(position: Vector2, velocity: Vector2, boidType: BoidType): Boid = 
     val (size, color) = boidType match
-      case BoidType.Hunter => (Hunters.HUNTERS_SIZE, Hunters.HUNTERS_COLOR)
-      case BoidType.Horde => (Hordes.HORDE_SIZE, Hordes.HORDE_COLOR)
-      case BoidType.Gatherer => (Gatherers.GATHERERS_SIZE, Gatherers.GATHERERS_COLOR)
+      case BoidType.Hunter => (Hunters.huntersSize, Hunters.huntersColor)
+      case BoidType.Horde => (Hordes.hordeSize, Hordes.hordeColor)
+      case BoidType.Gatherer => (Gatherers.gatherersSize, Gatherers.gatherersColor)
     new Boid(position, velocity, boidType, size = size, color = color)
     

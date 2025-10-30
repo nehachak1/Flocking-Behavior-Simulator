@@ -2,7 +2,9 @@ package boids
 
 import cs214.{BoidSequence, Vector2}
 import java.awt.Color
-import boids.Hordes.SPACING
+import boids.Hordes.spacing
+import boids.Hordes.distfactor
+import boids.Hordes.angfactor
 
 /**
  * Defines the basic settings and constants used by Horde boids.
@@ -22,16 +24,16 @@ import boids.Hordes.SPACING
  *  - EPS: Small epsilon to avoid division by zero.
  */
 object Hordes:
-    val HORDE_TYPE: BoidType = BoidType.Horde
-    val HORDE_SIZE = 1f 
-    val HORDE_COLOR: Color = Color.ORANGE 
-    val HORDE_SEPARATION_RADIUS = 2f
+    val hordeType: BoidType = BoidType.Horde
+    val hordeSize = 1f 
+    val hordeColor: Color = Color.ORANGE 
+    val hordeSeparationRadius = 2f
     //used for horde shape
-    val SPACING = 100f
-    val PHI = 0.5f
-    val DISTFACTOR = 10f
-    val ANGFACTOR = 0.25f
-    val EPS: Float = 1e-3f
+    val spacing = 100f
+    val phi = 0.5f
+    val distfactor = 10f
+    val angfactor = 0.25f
+    val eps: Float = 1e-3f
 /**
  * A single Horde boid.
  *
@@ -47,9 +49,9 @@ object Hordes:
 class Horde (
     position: Vector2,
     velocity: Vector2,
-    boidType: BoidType = Hordes.HORDE_TYPE,
-    size: Float = Hordes.HORDE_SIZE,
-    color: Color = Hordes.HORDE_COLOR,
+    boidType: BoidType = Hordes.hordeType,
+    size: Float = Hordes.hordeSize,
+    color: Color = Hordes.hordeColor,
 ) extends Boid(position, velocity, boidType, size, color)
 /**
  * Computes the Hunter avoidance force for a Horde boid.
@@ -58,18 +60,20 @@ class Horde (
  * @param boidsWithinAvoidanceRadius   neighbors considered for avoidance (all types)
  * @return a Vector2 repulsion sum away from nearby Hunters
  *
- * @requires thisBoid.boidType == BoidType.Horde
+ * @requires thisBoid.boidType == BoidType.Horde || thisBoid.boidType = BoidType.Gatherer
  * @ensures  result != null
  * @notes    Stable at very small distances via max(norm, EPS).
  */
 
 def hordeSpecificForce(thisBoid: Boid, boidsWithinAvoidanceRadius: BoidSequence): cs214.Vector2 = {
+    require((thisBoid.boidType == BoidType.Horde) || (thisBoid.boidType == BoidType.Gatherer), "thisBoid type must be horde or gatherer")
+
     val huntersInRange = boidsWithinAvoidanceRadius.filter(b => b.boidType == BoidType.Hunter)
         
     huntersInRange.mapVector2(h => {
         val dist = thisBoid.position - h.position
         val distNorm = dist.norm
-        val safeDivisionFactor = math.max(distNorm,Hordes.EPS)
+        val safeDivisionFactor = math.max(distNorm,Hordes.eps)
         dist/(safeDivisionFactor*safeDivisionFactor)
         }).sum
 }
@@ -92,18 +96,18 @@ def hordeCohesionForce(thisBoid : Boid, boidsWithinPerceptionRadius : BoidSequen
         {
             val distVector = b.position - thisBoid.position
             val distNorm = distVector.norm
-            if distNorm == SPACING then Vector2.Zero
+            if distNorm == spacing then Vector2.Zero
             else{
             val forwardDir = thisBoid.velocity.normalized
             val angle = forwardDir.angleTo(distVector)
             val correctedAngle = if angle.isNaN then 0 else angle
-            val distComponent = math.exp(-(distNorm-Hordes.SPACING)*(distNorm-Hordes.SPACING)/(2*Hordes.DISTFACTOR*Hordes.DISTFACTOR))
+            val distComponent = math.exp(-(distNorm-spacing)*(distNorm-spacing)/(2*distfactor*distfactor))
             val angComponent = math.max(
-                math.exp(-(correctedAngle-Hordes.PHI)*(correctedAngle-Hordes.PHI)/(2*Hordes.ANGFACTOR*Hordes.ANGFACTOR)),
-                math.exp(-(correctedAngle+Hordes.PHI)*(correctedAngle+Hordes.PHI)/(2*Hordes.ANGFACTOR*Hordes.ANGFACTOR))
+                math.exp(-(correctedAngle-Hordes.phi)*(correctedAngle-Hordes.phi)/(2*Hordes.angfactor*Hordes.angfactor)),
+                math.exp(-(correctedAngle+Hordes.phi)*(correctedAngle+Hordes.phi)/(2*Hordes.angfactor*Hordes.angfactor))
             )
             val distAndAng = (distComponent*angComponent).toFloat
-            val inOutMultiplier = if distNorm > SPACING then -1 else 1
+            val inOutMultiplier = if distNorm > spacing then -1 else 1
             distVector * distAndAng * inOutMultiplier.toFloat
         }}).sum *0.1f
     }
@@ -115,17 +119,18 @@ def hordeCohesionForce(thisBoid : Boid, boidsWithinPerceptionRadius : BoidSequen
  * @param thisBoid                    the Horde being updated
  * @param boidsWithinAvoidanceRadius  nearby boids considered for separation
  * @return a Vector2 pushing away from too-close Hordes (or Zero if none)
- * @requires thisBoid.boidType == BoidType.Horde
+ * @requires thisBoid.boidType == BoidType.Horde || thisBoid.boidType = BoidType.Gatherer
  */
 
 def hordeAvoidanceForce(thisBoid : Boid, boidsWithinAvoidanceRadius : BoidSequence) : Vector2 = 
     {
+        require((thisBoid.boidType == BoidType.Horde) || (thisBoid.boidType == BoidType.Gatherer), "thisBoid type must be horde or gatherer")
         val hordeNeighbors = boidsWithinAvoidanceRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
         if hordeNeighbors.isEmpty then Vector2.Zero
         else hordeNeighbors.mapVector2(b => {
         val distanceForSeparation = thisBoid.position.distanceTo(b.position)
-        val divisionFactor =math.max(distanceForSeparation,Hordes.EPS)
-        if distanceForSeparation > Hordes.HORDE_SEPARATION_RADIUS then Vector2.Zero else (thisBoid.position - b.position)/(divisionFactor*divisionFactor)
+        val divisionFactor =math.max(distanceForSeparation,Hordes.eps)
+        if distanceForSeparation > Hordes.hordeSeparationRadius then Vector2.Zero else (thisBoid.position - b.position)/(divisionFactor*divisionFactor)
     }).sum
     }
 /**
@@ -136,13 +141,15 @@ def hordeAvoidanceForce(thisBoid : Boid, boidsWithinAvoidanceRadius : BoidSequen
  * @param thisBoid                     the Horde being updated
  * @param boidsWithinPerceptionRadius  nearby boids considered for alignment
  * @return a Vector2 steering toward the neighbors’ average velocity (or Zero if none)
- * @requires thisBoid.boidType == BoidType.Horde
+ * @requires thisBoid.boidType == BoidType.Horde || thisBoid.boidType = BoidType.Gatherer
  */
 def hordeAlignmentForce(thisBoid : Boid, boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+    require((thisBoid.boidType == BoidType.Horde) || (thisBoid.boidType == BoidType.Gatherer), "thisBoid type must be horde or gatherer")
+
     val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))  
     if hordeNeighbors.length == 0 then Vector2.Zero
         else {
-            val avgVel =hordeNeighbors.mapVector2(b => b.velocity).sum / hordeNeighbors.length.toFloat
-            avgVel - thisBoid.velocity} / 10f
+            val avgVel = hordeNeighbors.mapVector2(b => b.velocity).sum / hordeNeighbors.length.toFloat
+            avgVel - thisBoid.velocity} / distfactor
 
 

@@ -11,17 +11,17 @@ import java.awt.Color
  * If there’s no visible target, they simply keep moving and spread out naturally.
  */
 object Hunters:
-  val HUNTERS_TYPE: BoidType = BoidType.Hunter
-  val HUNTERS_SIZE: Float = 1f
-  val HUNTERS_COLOR: Color = Color.RED
+  val huntersType: BoidType = BoidType.Hunter
+  val huntersSize: Float = 1f
+  val huntersColor: Color = Color.RED
 
   // Behavior knobs
-  val STEER_WEIGHT: Float = 1.0f
-  val SAME_HUNTER_AVOID_WEIGHT: Float = 0.8f
-  val PREDICTION_MIN_TAU: Float = 0.1f
-  val PREDICTION_MAX_TAU: Float = 1.5f
-  val DESIRED_MIN_SPEED: Float = 3.0f
-  val EPS: Float = 1e-3f
+  val steerWeight: Float = 1.0f
+  val sameHunterAvoidWeight: Float = 0.8f
+  val predictionMinTau: Float = 0.1f
+  val predictionMaxTau: Float = 1.5f
+  val desiredMinSpeed: Float = 3.0f
+  val eps: Float = 1e-3f
 
 
 /**
@@ -40,9 +40,9 @@ object Hunters:
 class Hunter(
     position: Vector2,
     velocity: Vector2,
-    boidType: BoidType = Hunters.HUNTERS_TYPE,
-    size: Float = Hunters.HUNTERS_SIZE,
-    color: Color = Hunters.HUNTERS_COLOR
+    boidType: BoidType = Hunters.huntersType,
+    size: Float = Hunters.huntersSize,
+    color: Color = Hunters.huntersColor
 ) extends Boid(position, velocity, boidType, size, color)
 
 
@@ -62,7 +62,9 @@ class Hunter(
  * @requires thisBoid.boidType == BoidType.Hunter
  * @ensures  result != null
  */
-def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs214.Vector2 =
+def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs214.Vector2 = 
+  require(thisBoid.boidType == BoidType.Hunter, "this boid type must be hunter")
+
   // Separate neighbors into prey and fellow Hunters
   val neigh = boidsWithinPerceptionRadius.filter(b => b != thisBoid)
   if neigh.isEmpty then return Vector2.Zero
@@ -80,12 +82,12 @@ def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs2
     case None => Vector2.Zero
     case Some(target) =>
       // local tunables for readability + tweakability
-      val minEps: Float = Hunters.EPS
+      val minEps: Float = Hunters.eps
       val speedBias: Float = 0.02f
-      val minTau: Float = Hunters.PREDICTION_MIN_TAU
-      val maxTau: Float = Hunters.PREDICTION_MAX_TAU
-      val desiredMinSpeed: Float = Hunters.DESIRED_MIN_SPEED
-      val steerWeight: Float = Hunters.STEER_WEIGHT
+      val minTau: Float = Hunters.predictionMinTau
+      val maxTau: Float = Hunters.predictionMaxTau
+      val desiredMinSpeed: Float = Hunters.desiredMinSpeed
+      val steerWeight: Float = Hunters.steerWeight
 
       val relPos = target.position - thisBoid.position
       val dist = math.max(relPos.norm, minEps).toFloat
@@ -108,9 +110,9 @@ def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs2
   val hunterAvoid: Vector2 =
     if fellows.isEmpty then Vector2.Zero
     else
-      val minEps: Float = Hunters.EPS
+      val minEps: Float = Hunters.eps
       val invDistScale: Float = 1.0f
-      val sameHunterAvoidWeight: Float = Hunters.SAME_HUNTER_AVOID_WEIGHT
+      val sameHunterAvoidWeight: Float = Hunters.sameHunterAvoidWeight
 
       val contrib = fellows.mapVector2 { b =>
         val delta = thisBoid.position - b.position
@@ -130,10 +132,12 @@ def huntersForce(thisBoid: Boid, boidsWithinPerceptionRadius: BoidSequence): cs2
  * 
  * @return the nearest prey Boid found in the sequence
  *
- * @requires prey.isEmpty == false
+ * @requires !prey.isEmpty
  * @ensures  result != null
  */
 private def selectNearest(prey: BoidSequence, reference: Vector2): Boid =
+  require(!prey.isEmpty, "list of prey must not be empty")
+
   def isBetter(a: Boid, b: Boid): Boolean =
     val da = (a.position - reference).norm
     val db = (b.position - reference).norm

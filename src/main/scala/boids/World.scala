@@ -5,11 +5,15 @@ import scala.util.Random
 import java.awt.Color
 
 class World(val physics: Physics):
-
   var resources: Seq[Resource] = World.generateRandomResources(physics, 8)
   def tick(boids: BoidSequence): BoidSequence = tickWorld(boids, physics, resources)
 
 object World:
+  val gathererRatio = 0.85f
+  val hunterRatio = 0.1f
+  val lowBound = 0
+  val highBound = 100
+
   def createRandomBoid(physics: Physics): Boid =
     val x = Random.between(physics.limits.xmin.toFloat, physics.limits.xmax.toFloat)
     val y = Random.between(physics.limits.ymin.toFloat, physics.limits.ymax.toFloat)
@@ -19,7 +23,7 @@ object World:
     val initialSpeed = Random.between(physics.minimumSpeed, physics.maximumSpeed)
     val initialVelocity = Vector2.UnitUp.rotate(initialRotation) * initialSpeed
 
-    val boidType = generateRandomBoidType(0 until 100)
+    val boidType = generateRandomBoidType(lowBound until highBound)
 
     Boid(initialPosition, initialVelocity, boidType)
     
@@ -29,20 +33,39 @@ object World:
       BoidCons(createRandomBoid(physics), seq)
     }
 
-  /*A method introduced to generate random resources*/
+  /**
+ * Adds the randomly placed Resource objects in the world.
+ *
+ * @param physics                     the set of physical contstants of the world
+ * @param num                         the number of resources to place in the world
+ * @return a new Resource instance placed in position (x, y) through a Vector2 insance
+ *
+ * @requires num >= 0
+ * @ensures  resources.length == num
+ * @notes    Stable at very small distances via max(norm, EPS).
+ */
   def generateRandomResources(physics: Physics, num: Int): Seq[Resource] =
+    require(num >= 0, "Number of resources must be non-negative")
     (0 until num).map { _ =>
       val x = Random.between(physics.limits.xmin.toFloat, physics.limits.xmax.toFloat)
       val y = Random.between(physics.limits.ymin.toFloat, physics.limits.ymax.toFloat)
       Resource(Vector2(x, y))
-    }
+    }.ensuring(resources => resources.length == num, "Must generate exactly num resources")
 
-  /*A method introduced to assign a random repartitioning of boid types according to a fixed ratio*/
+ /**
+ * Randomly assigns the boid types depending on a fixed ratio.
+ *
+ * @param r  A range of values to generate a random number within
+ * @return the boidType of the chosen boid
+ *
+ * @requires r.start < r.end
+ */
   def generateRandomBoidType(r: Range): BoidType = 
+    require(r.start < r.end, "Range must be non-empty")
     val unit = Random.between(r.start, r.end)
     
-    if unit <= 0.1*r.end then BoidType.Hunter
-    else if unit >= 0.85*r.end then BoidType.Gatherer
+    if unit <= hunterRatio*r.end then BoidType.Hunter
+    else if unit >= gathererRatio*r.end then BoidType.Gatherer
     else BoidType.Horde
     
 case class BoundingBox(

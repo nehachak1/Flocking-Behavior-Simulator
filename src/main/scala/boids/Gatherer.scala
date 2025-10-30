@@ -13,14 +13,14 @@ import scala.util.Random
  * Otherwise, it behaves like normal flocking boids (alignment, cohesion, avoidance).
  */
 object Gatherers:
-  val GATHERERS_TYPE: BoidType = BoidType.Gatherer
-  val GATHERERS_SIZE: Float = 1.0f
-  val GATHERERS_COLOR: Color = Color.GREEN
-  val RESOURCE_ATTRACTION_WEIGHT: Float = 2.5f
-  val RESOURCE_SENSE_RADIUS: Float = 120f
-  val EPS: Float = 1e-3f
-  val HUNTER_AVOID_WEIGHT: Float = 1.5f
-  val MILD_COHESION_WEIGHT: Float = 0.3f
+  val gatherersType: BoidType = BoidType.Gatherer
+  val gatherersSize: Float = 1.0f
+  val gatherersColor: Color = Color.GREEN
+  val resourceAttractionWeight: Float = 2.5f
+  val resourceSenseRadius: Float = 120f
+  val eps: Float = 1e-3f
+  val hunterAvoidWeight: Float = 1.5f
+  val mildCohesionWeight: Float = 0.3f
 
 /**
  * A Resource object that Gatherer boids are attracted to.
@@ -38,9 +38,9 @@ case class Resource(position: Vector2)
 class Gatherer(
     position: Vector2,
     velocity: Vector2,
-    boidType: BoidType = Gatherers.GATHERERS_TYPE,
-    size: Float = Gatherers.GATHERERS_SIZE,
-    color: Color = Gatherers.GATHERERS_COLOR
+    boidType: BoidType = Gatherers.gatherersType,
+    size: Float = Gatherers.gatherersSize,
+    color: Color = Gatherers.gatherersColor
 ) extends Boid(position, velocity, boidType, size, color)
 
 
@@ -64,6 +64,7 @@ def gatherersForce(
     boidsWithinAvoidanceRadius: BoidSequence,
     resources: Seq[Resource] = Seq.empty
 ): Vector2 = 
+  require(thisBoid.boidType == BoidType.Gatherer, "thisBoid type must be gatherer")
 
   val huntersInRange = boidsWithinAvoidanceRadius.filter(b => b.boidType == BoidType.Hunter)
   val hunterAvoidanceForce =
@@ -71,16 +72,16 @@ def gatherersForce(
       .mapVector2 { h =>
         val dist = thisBoid.position - h.position
         val distNorm = dist.norm
-        val safeDiv = math.max(distNorm, Gatherers.EPS)
+        val safeDiv = math.max(distNorm, Gatherers.eps)
         dist / (safeDiv * safeDiv)
       }
-      .sum * Gatherers.HUNTER_AVOID_WEIGHT
+      .sum * Gatherers.hunterAvoidWeight
 
   if resources.isEmpty then
     Vector2.Zero + hunterAvoidanceForce
   else
     val visibleResources = resources.filter { r =>
-      (r.position - thisBoid.position).norm < Gatherers.RESOURCE_SENSE_RADIUS
+      (r.position - thisBoid.position).norm < Gatherers.resourceSenseRadius
     }
     if visibleResources.isEmpty then
       Vector2.Zero + hunterAvoidanceForce
@@ -89,6 +90,6 @@ def gatherersForce(
       val distance = (nearest.position - thisBoid.position).norm
       val direction = (nearest.position - thisBoid.position).normalized
       val distanceFactor = 1.0f / math.max(distance, 1.0f).toFloat
-      val scaledAttraction = direction * (Gatherers.RESOURCE_ATTRACTION_WEIGHT * distanceFactor)
-      val mildCohesion = cohesionForce(thisBoid, boidsWithinPerceptionRadius) * Gatherers.MILD_COHESION_WEIGHT
+      val scaledAttraction = direction * (Gatherers.resourceAttractionWeight * distanceFactor)
+      val mildCohesion = cohesionForce(thisBoid, boidsWithinPerceptionRadius) * Gatherers.mildCohesionWeight
       scaledAttraction + mildCohesion + hunterAvoidanceForce

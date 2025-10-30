@@ -84,18 +84,18 @@ def jsonToBoidSequence(boids: ujson.Value): BoidSequence =
         b.obj.get("color") match
           case Some(c) => Color.decode(c.str)
           case None => boidType match
-            case BoidType.Hunter    => Hunters.HUNTERS_COLOR
-            case BoidType.Horde     => Hordes.HORDE_COLOR
-            case BoidType.Gatherer  => Gatherers.GATHERERS_COLOR
+            case BoidType.Hunter    => Hunters.huntersColor
+            case BoidType.Horde     => Hordes.hordeColor
+            case BoidType.Gatherer  => Gatherers.gatherersColor
 
       // Optional size: fallback to per-type constant
       val size =
         b.obj.get("size") match
           case Some(s) => s.num.toFloat
           case None => boidType match
-            case BoidType.Hunter    => Hunters.HUNTERS_SIZE
-            case BoidType.Horde     => Hordes.HORDE_SIZE
-            case BoidType.Gatherer  => Gatherers.GATHERERS_SIZE
+            case BoidType.Hunter    => Hunters.huntersSize
+            case BoidType.Horde     => Hordes.hordeSize
+            case BoidType.Gatherer  => Gatherers.gatherersSize
 
       Boid(position, velocity, boidType, size, color)
     }.toSeq
