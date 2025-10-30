@@ -1,0 +1,90 @@
+{
+    "initialBoids": [
+        {
+            "x": -300,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "type" : "Horde", 
+            "color" : "#FFC800"
+        },{
+            "x": 300,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "type" : "Horde", 
+            "color" : "#FFC800"
+        }
+    ],
+    "physics": {
+        "limits": {
+            "xmin": -500,
+            "xmax": 500,
+            "ymin": -350,
+            "ymax": 350
+        },
+        "minimumSpeed": 2,
+        "maximumSpeed": 4,
+        "perceptionRadius": 80,
+        "avoidanceRadius": 22,
+        "avoidanceWeight": 1,
+        "cohesionWeight": 1,
+        "alignmentWeight": 1,
+        "containmentWeight": 1
+    },"reference":[
+        [
+            {
+                "x": -300,
+                "y": 0,
+                "vx": 0,
+                "vy": 0, 
+                "type" : "Horde", 
+                "color" : "#FFC800"
+            },
+            {
+                "x": 300,
+                "y": 0,
+                "vx": 0,
+                "vy": 0, 
+                "type" : "Horde", 
+                "color" : "#FFC800"
+            }
+        ],
+        [
+            {
+                "x": -300,
+                "y": 0,
+                "vx": 0,
+                "vy": 0, 
+                "type" : "Horde", 
+                "color" : "#FFC800"
+            },
+            {
+                "x": 300,
+                "y": 0,
+                "vx": 0,
+                "vy": 0, 
+                "type" : "Horde", 
+                "color" : "#FFC800"
+            }
+        ],[
+            {
+                "x": -300,
+                "y": 0,
+                "vx": 0,
+                "vy": 0, 
+                "type" : "Horde", 
+                "color" : "#FFC800"
+            },
+            {
+                "x": 300,
+                "y": 0,
+                "vx": 0,
+                "vy": 0, 
+                "type" : "Horde", 
+                "color" : "#FFC800"
+            }
+        ]
+    ]
+
+}

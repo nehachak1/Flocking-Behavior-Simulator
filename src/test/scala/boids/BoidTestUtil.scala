@@ -2,11 +2,20 @@ package boids
 
 import munit.Assertions.*
 import cs214.*
-import upickle.default.*
-
+import scala.annotation.targetName
+import os.makeDir.all
+import java.awt.Color
 val DELTA = 0.01f
 
-// --- Equality helpers ---
+def assertEqualsVector2(obtained: Vector2, expected: Vector2)(using munit.Location) =
+  assertEqualsFloat(obtained.x, expected.x, DELTA)
+  assertEqualsFloat(obtained.y, expected.y, DELTA)
+
+def assertEqualsBoid(obtained: Boid, expected: Boid)(using munit.Location) =
+  assert(
+    equalsBoid(obtained, expected),
+    f"expected boid $expected, obtained $obtained"
+  )
 
 def equalsFloat(f1: Float, f2: Float): Boolean =
   val exactlyTheSame = java.lang.Float.compare(f1, f2) == 0
@@ -149,6 +158,49 @@ def generateTestCases() =
     alignmentWeight = 0f,
     containmentWeight = 0f
   )
+  val allForces = Physics(
+    limits = Physics.defaultLimits,
+    minimumSpeed = 2f,
+    maximumSpeed = 4f,
+    perceptionRadius = 80f,
+    avoidanceRadius = 22f,
+    // all weights are 1
+    avoidanceWeight = 1f,
+    cohesionWeight = 1f,
+    alignmentWeight = 1f,
+    containmentWeight = 1f
+  )
+  generateTestCase(
+    "70_singleHordeNoForces",
+    Seq(Horde(Vector2(1, -45), Vector2(2, 3))),
+    noForces
+  )
+
+  generateTestCase(
+    "71_singleGathererNoForces",
+    Seq(Gatherer(Vector2(1, -45), Vector2(2, 3))),
+    noForces
+  )
+
+  generateTestCase(
+    "72_singleHunterNoForces",
+    Seq(Hunter(Vector2(1, -45), Vector2(2, 3))),
+    noForces
+  )
+  generateTestCase(
+    "73_twoHordesFarApart",
+    Seq(Horde(Vector2(-300,0),Vector2.Zero),Horde(Vector2(300,0),Vector2.Zero)),
+    allForces,
+    steps = 3
+  )
+  generateTestCase(
+    "74_twoHordesClose",
+    Seq(Horde(Vector2(-10,0),Vector2.Zero),Horde(Vector2(10,0),Vector2.Zero)),
+    allForces,
+    steps = 3
+  )
+
+  /*
   generateTestCase(
     "00_singleBoidNoForces",
     Seq(Boid(Vector2(1, -45), Vector2(2, 3))),

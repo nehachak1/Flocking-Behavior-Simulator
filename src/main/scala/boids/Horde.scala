@@ -2,13 +2,19 @@ package boids
 
 import cs214.{BoidSequence, Vector2}
 import java.awt.Color
+import boids.Hordes.SPACING
 
 object Hordes:
     val HORDE_TYPE: BoidType = BoidType.Horde
-    val HORDE_SIZE = 1f
-    val HORDE_COLOR: Color = Color.ORANGE
+    val HORDE_SIZE = 1f 
+    val HORDE_COLOR: Color = Color.ORANGE 
+    val HORDE_SEPARATION_RADIUS = 2f
     //used for horde shape
-    val EPS: Float = 5.0f
+    val SPACING = 100f
+    val PHI = 0.5f
+    val DISTFACTOR = 10f
+    val ANGFACTOR = 0.25f
+    val EPS: Float = 1e-3f
 
 class Horde (
     position: Vector2,
@@ -18,18 +24,53 @@ class Horde (
     color: Color = Hordes.HORDE_COLOR,
 ) extends Boid(position, velocity, boidType, size, color)
 
-def hordesForce(thisBoid: Boid, boidsWithinAvoidanceRadius: BoidSequence): cs214.Vector2 = {
-    val hordeNeighbors = boidsWithinAvoidanceRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
+def hordeSpecificForce(thisBoid: Boid, boidsWithinAvoidanceRadius: BoidSequence): cs214.Vector2 = {
     val huntersInRange = boidsWithinAvoidanceRadius.filter(b => b.boidType == BoidType.Hunter)
-
-    val escapeFromHunters : Vector2 = huntersInRange.mapVector2(h => {
+        
+    huntersInRange.mapVector2(h => {
         val dist = thisBoid.position - h.position
         val distNorm = dist.norm
         val safeDivisionFactor = math.max(distNorm,Hordes.EPS)
         dist/(safeDivisionFactor*safeDivisionFactor)
         }).sum
-
-    escapeFromHunters*2.0f
 }
+def hordeCohesionForce(thisBoid : Boid, boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+    {
+        val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
+        hordeNeighbors.mapVector2(b =>
+        {
+            val distVector = b.position - thisBoid.position
+            val distNorm = distVector.norm
+            if distNorm == SPACING then Vector2.Zero
+            else{
+            val forwardDir = thisBoid.velocity.normalized
+            val angle = forwardDir.angleTo(distVector)
+            val correctedAngle = if angle.isNaN then 0 else angle
+            val distComponent = math.exp(-(distNorm-Hordes.SPACING)*(distNorm-Hordes.SPACING)/(2*Hordes.DISTFACTOR*Hordes.DISTFACTOR))
+            val angComponent = math.max(
+                math.exp(-(correctedAngle-Hordes.PHI)*(correctedAngle-Hordes.PHI)/(2*Hordes.ANGFACTOR*Hordes.ANGFACTOR)),
+                math.exp(-(correctedAngle+Hordes.PHI)*(correctedAngle+Hordes.PHI)/(2*Hordes.ANGFACTOR*Hordes.ANGFACTOR))
+            )
+            val distAndAng = (distComponent*angComponent).toFloat
+            val inOutMultiplier = if distNorm > SPACING then -1 else 1
+            distVector * distAndAng * inOutMultiplier.toFloat
+        }}).sum *0.1f
+    }
+def hordeAvoidanceForce(thisBoid : Boid, boidsWithinAvoidanceRadius : BoidSequence) : Vector2 = 
+    {
+        val hordeNeighbors = boidsWithinAvoidanceRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
+        if hordeNeighbors.isEmpty then Vector2.Zero
+        else hordeNeighbors.mapVector2(b => {
+        val distanceForSeparation = thisBoid.position.distanceTo(b.position)
+        val divisionFactor =math.max(distanceForSeparation,Hordes.EPS)
+        if distanceForSeparation > Hordes.HORDE_SEPARATION_RADIUS then Vector2.Zero else (thisBoid.position - b.position)/(divisionFactor*divisionFactor)
+    }).sum
+    }
+def hordeAlignmentForce(thisBoid : Boid, boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+    val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))  
+    if hordeNeighbors.length == 0 then Vector2.Zero
+        else {
+            val avgVel =hordeNeighbors.mapVector2(b => b.velocity).sum / hordeNeighbors.length.toFloat
+            avgVel - thisBoid.velocity} / 10f
 
 

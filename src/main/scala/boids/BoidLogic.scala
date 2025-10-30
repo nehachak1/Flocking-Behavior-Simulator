@@ -1,12 +1,9 @@
 package boids
 import cs214.{Vector2, BoidSequence}
-
-//NOTE: THIS IS MY (VALI'S) IMPLEMENTATION FOR TEMPORARY USE!
 def boidsWithinRadius(thisBoid: Boid, boids: BoidSequence, radius: Float): BoidSequence =
   boids.filter(x => (x.position - thisBoid.position).norm < radius && x != thisBoid)
-  //TO-DO: USE YIGIT'S/NEHA'S IMPLEMENTATION OF THIS
 
-//NOTE: THIS IS MY (VALI'S) IMPLEMENTATION FOR TEMPORARY USE!
+/** The HOF to calculate the cohesion & alignment forces*/
 def cohesionAlignmentAbstraction (positionOrVelocity: Boolean): (Boid, BoidSequence) => cs214.Vector2 = 
   def cohesionAlignment (thisBoid: Boid, boidsWithinXRadius: BoidSequence): cs214.Vector2 = 
     if boidsWithinXRadius.isEmpty then cs214.Vector2.Zero
@@ -52,8 +49,6 @@ def containmentForce(thisBoid: Boid, limits: BoundingBox): cs214.Vector2 =
 
   new Vector2(forceX, forceY)
 
-// NEHA: ADDED THE RESOURCES PARAMETER IN totalForce, tickBoid & tickWorld
-
 def totalForce(
     thisBoid: Boid,
     allBoids: BoidSequence,
@@ -61,18 +56,26 @@ def totalForce(
     resources: Seq[Resource] = Seq.empty
 ): Vector2 =
   val withinPerceptionRadius = boidsWithinRadius(thisBoid, allBoids, physics.perceptionRadius)
-  val cohere = cohesionForce(thisBoid, withinPerceptionRadius)
-  val align = alignmentForce(thisBoid, withinPerceptionRadius)
+  val cohere = thisBoid.boidType match 
+    case boids.BoidType.Horde => hordeCohesionForce(thisBoid, withinPerceptionRadius)
+    case boids.BoidType.Gatherer => hordeCohesionForce(thisBoid, withinPerceptionRadius) 
+    case boids.BoidType.Hunter => cohesionForce(thisBoid, withinPerceptionRadius)
+  val align = thisBoid.boidType match 
+    case boids.BoidType.Horde => hordeAlignmentForce(thisBoid,withinPerceptionRadius)
+    case boids.BoidType.Gatherer => hordeAlignmentForce(thisBoid, withinPerceptionRadius) 
+    case boids.BoidType.Hunter => alignmentForce(thisBoid, withinPerceptionRadius)
   val withinAvoidanceRadius = boidsWithinRadius(thisBoid, withinPerceptionRadius, physics.avoidanceRadius)
-  val avoid = avoidanceForce(thisBoid, withinAvoidanceRadius)
-  val contain = containmentForce(thisBoid, physics.limits)
+  val avoid = thisBoid.boidType match 
+    case boids.BoidType.Horde => hordeAvoidanceForce(thisBoid, withinAvoidanceRadius)
+    case boids.BoidType.Gatherer => hordeAvoidanceForce(thisBoid, withinPerceptionRadius) 
+    case boids.BoidType.Hunter => avoidanceForce(thisBoid, withinAvoidanceRadius)
 
-  //val tempBoidForce = 0.001f
+  val contain = containmentForce(thisBoid, physics.limits)
 
   val boidSpecificForce = thisBoid.boidType match
     case BoidType.Hunter => huntersForce(thisBoid, withinPerceptionRadius)
-    case BoidType.Horde => hordesForce(thisBoid, withinAvoidanceRadius)
-    case BoidType.Gatherer => gatherersForce(thisBoid, withinPerceptionRadius, resources)
+    case BoidType.Horde => hordeSpecificForce(thisBoid, withinAvoidanceRadius)
+    case BoidType.Gatherer => gatherersForce(thisBoid, withinPerceptionRadius, withinAvoidanceRadius, resources)
 
 
   val totalForce = avoid * physics.avoidanceWeight +
@@ -80,8 +83,7 @@ def totalForce(
   align * physics.alignmentWeight +
   contain * physics.containmentWeight +
   boidSpecificForce
-  //println(s"BOID = $thisBoid; FORCE = $totalForce")
-
+ 
   totalForce
 
 /** Returns the given boid, one tick later */
@@ -92,7 +94,6 @@ def tickBoid(
     resources: Seq[Resource] = Seq.empty
 ): Boid =
   val acceleration = totalForce(thisBoid, allBoids, physics, resources)
-  //println(s"BOID = $thisBoid; ACCELERATION = $acceleration")
   val newPosition = thisBoid.position + thisBoid.velocity
   val newVelocity = thisBoid.velocity + acceleration
 

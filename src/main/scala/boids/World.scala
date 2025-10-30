@@ -6,7 +6,7 @@ import java.awt.Color
 
 class World(val physics: Physics):
 
-  var resources: Seq[Resource] = World.generateRandomResources(physics, 8) // NEHA: I'm just choosing my default 8 resources
+  var resources: Seq[Resource] = World.generateRandomResources(physics, 8)
   def tick(boids: BoidSequence): BoidSequence = tickWorld(boids, physics, resources)
 
 object World:
@@ -29,7 +29,7 @@ object World:
       BoidCons(createRandomBoid(physics), seq)
     }
 
-  // NEHA: Added a method for resource generation
+  /*A method introduced to generate random resources*/
   def generateRandomResources(physics: Physics, num: Int): Seq[Resource] =
     (0 until num).map { _ =>
       val x = Random.between(physics.limits.xmin.toFloat, physics.limits.xmax.toFloat)
@@ -37,6 +37,7 @@ object World:
       Resource(Vector2(x, y))
     }
 
+  /*A method introduced to assign a random repartitioning of boid types according to a fixed ratio*/
   def generateRandomBoidType(r: Range): BoidType = 
     val unit = Random.between(r.start, r.end)
     
