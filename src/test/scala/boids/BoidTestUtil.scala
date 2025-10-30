@@ -30,18 +30,6 @@ def equalsBoid(b1: Boid, b2: Boid): Boolean =
 
 // --- Assertions ---
 
-def assertEqualsVector2(obtained: Vector2, expected: Vector2)(using munit.Location) =
-  assert(
-    equalsFloat(obtained.x, expected.x) && equalsFloat(obtained.y, expected.y),
-    s"Expected $expected but got $obtained"
-  )
-
-def assertEqualsBoid(obtained: Boid, expected: Boid)(using munit.Location) =
-  assert(
-    equalsBoid(obtained, expected),
-    s"Expected boid $expected but got $obtained"
-  )
-
 def boidSequenceToSeqBoid(bs: BoidSequence): Seq[Boid] =
   Seq.unfold(bs)(s => Option.unless(s.isEmpty)((s.head, s.tail)))
 
@@ -120,17 +108,17 @@ private def rgbToHex(rgb: Int): String =
   "#%06X".format(rgb & 0xffffff)
 
 def seqBoidToJson(boids: Seq[Boid]) =
-  boids.map(b =>
-    val jsonFields = Seq[Option[(String, ujson.Value)]](
-      Some("x" -> ujson.Num(b.position.x)),
-      Some("y" -> ujson.Num(b.position.y)),
-      Some("vx" -> ujson.Num(b.velocity.x)),
-      Some("vy" -> ujson.Num(b.velocity.y)),
-      if b.size != Boids.DEFAULT_SIZE then Some("size" -> ujson.Num(b.size)) else None,
-      if b.color != Boids.DEFAULT_COLOR then Some("rgb" -> ujson.Str(rgbToHex(b.color.getRGB()))) else None
+  boids.map { b =>
+    val jsonFields = Seq(
+      "x"  -> ujson.Num(b.position.x),
+      "y"  -> ujson.Num(b.position.y),
+      "vx" -> ujson.Num(b.velocity.x),
+      "vy" -> ujson.Num(b.velocity.y),
+      "size" -> ujson.Num(b.size),
+      "rgb"  -> ujson.Str(rgbToHex(b.color.getRGB()))
     )
-    ujson.Obj.from(jsonFields.filter(_.isDefined).map(_.get).toSeq)
-  )
+    ujson.Obj.from(jsonFields)
+  }
 
 given boundingBoxWriter: upickle.default.ReadWriter[BoundingBox] = upickle.default.macroRW
 given physicsWriter: upickle.default.ReadWriter[Physics] = upickle.default.macroRW
