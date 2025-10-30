@@ -1,0 +1,41 @@
+{
+  "initialBoids": [
+    {
+      "x": 0,
+      "y": 0,
+      "vx": 0,
+      "vy": 0,
+      "type": "Hunter",
+      "color": "#FF0000"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "vx": 0,
+      "vy": 0,
+      "type": "Hunter",
+      "color": "#FF0000"
+    }
+  ],
+  "physics": {
+    "limits": { "xmin": -500, "xmax": 500, "ymin": -350, "ymax": 350 },
+    "minimumSpeed": 0,
+    "maximumSpeed": 100,
+    "perceptionRadius": 80,
+    "avoidanceRadius": 22,
+    "avoidanceWeight": 0,
+    "cohesionWeight": 0,
+    "alignmentWeight": 0,
+    "containmentWeight": 0
+  },
+  "reference": [
+    [
+      { "x": 0, "y": 0, "vx": 0,   "vy": 0, "type": "Hunter", "color": "#FF0000" },
+      { "x": 1, "y": 0, "vx": 0,   "vy": 0, "type": "Hunter", "color": "#FF0000" }
+    ],
+    [
+      { "x": 0, "y": 0, "vx": -0.8, "vy": 0, "type": "Hunter", "color": "#FF0000" },
+      { "x": 1, "y": 0, "vx": 0.8,  "vy": 0, "type": "Hunter", "color": "#FF0000" }
+    ]
+  ]
+}

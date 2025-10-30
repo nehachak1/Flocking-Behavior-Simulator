@@ -19,6 +19,12 @@ class BoidTest extends munit.FunSuite:
   test("world with two hordes close, all forces"):
     runTestCase("74_twoHordesClose")
 
+  test("world with hunter and prey at same position, no forces"):
+    runTestCase("75_hunterPreySamePositionNoForces")
+
+  test("world with two hunters, fellow spacing applies opposite accelerations"):
+    runTestCase("76_hunterFellowSpacing")
+
   /*
   test("world with single boid, no forces"):
     runTestCase("00_singleBoidNoForces")
