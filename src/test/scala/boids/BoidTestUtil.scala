@@ -4,6 +4,7 @@ import munit.Assertions.*
 import cs214.*
 import scala.annotation.targetName
 import os.makeDir.all
+import java.awt.Color
 
 val DELTA = 0.005f
 

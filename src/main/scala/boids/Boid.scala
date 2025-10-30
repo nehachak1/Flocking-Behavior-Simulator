@@ -3,6 +3,7 @@ package boids
 import cs214.{BoidSequence, Vector2}
 import java.awt.Color
 
+/*An enumeration of the BoidTypes that are present in the simulation*/
 enum BoidType:
     case Hunter 
     case Horde 
@@ -16,6 +17,7 @@ case class Boid(
     color: Color
 )
 
+/*Applies the visual changes specific to the type of the boid*/
 object Boid:
   def apply(position: Vector2, velocity: Vector2, boidType: BoidType): Boid = 
     val (size, color) = boidType match

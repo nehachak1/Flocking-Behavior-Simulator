@@ -4,19 +4,10 @@ import cs214.{BoidSequence, Vector2}
 import java.awt.Color
 import boids.Hordes.SPACING
 
-/**
- * TO-DO:
-    1) DO THE FORCE RECALCULATION DEPENDENT ON THE HUNTER WITHIN THE PERCEPTION RADIUS (IS IT PERCEPTION RADIUS, OR COULD IT BE SOMETHING ELSE? IDK)
-    2) DEPENDING ON WHETHER THE MEMBER OF THE HORDE SEES THE HUNTER OR NOT, IT WILL EXPERIENCE AN REPULSIVE FORCE AWAY FROM THE HUNTER AND THUS WILL
-    ACT ACCORDING TO THE HORDE PHYSICS WE SPOKE ABOUT
-    3) IMPLEMENT ANYTHING ELSE YOU DEEM AS NECESSARY
- * 
-*/
-
 object Hordes:
     val HORDE_TYPE: BoidType = BoidType.Horde
-    val HORDE_SIZE = 1f //TO-DO: Change the size of hordes, if necessary
-    val HORDE_COLOR: Color = Color.ORANGE //TO-DO: Change the colour of hordes, if necessary
+    val HORDE_SIZE = 1f 
+    val HORDE_COLOR: Color = Color.ORANGE 
     val HORDE_SEPARATION_RADIUS = 2f
     //used for horde shape
     val SPACING = 100f
@@ -43,7 +34,7 @@ def hordeSpecificForce(thisBoid: Boid, boidsWithinAvoidanceRadius: BoidSequence)
         dist/(safeDivisionFactor*safeDivisionFactor)
         }).sum
 }
-def hordeCohesionForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+def hordeCohesionForce(thisBoid : Boid, boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
     {
         val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
         hordeNeighbors.mapVector2(b =>
@@ -65,9 +56,9 @@ def hordeCohesionForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequenc
             distVector * distAndAng * inOutMultiplier.toFloat
         }}).sum *0.1f
     }
-def hordeAvoidanceForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+def hordeAvoidanceForce(thisBoid : Boid, boidsWithinAvoidanceRadius : BoidSequence) : Vector2 = 
     {
-        val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
+        val hordeNeighbors = boidsWithinAvoidanceRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))
         if hordeNeighbors.isEmpty then Vector2.Zero
         else hordeNeighbors.mapVector2(b => {
         val distanceForSeparation = thisBoid.position.distanceTo(b.position)
@@ -75,13 +66,11 @@ def hordeAvoidanceForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequen
         if distanceForSeparation > Hordes.HORDE_SEPARATION_RADIUS then Vector2.Zero else (thisBoid.position - b.position)/(divisionFactor*divisionFactor)
     }).sum
     }
-def hordeAlignmentForce(thisBoid : Boid,boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
+def hordeAlignmentForce(thisBoid : Boid, boidsWithinPerceptionRadius : BoidSequence) : Vector2 = 
     val hordeNeighbors = boidsWithinPerceptionRadius.filter(b => (b.boidType == BoidType.Horde && b != thisBoid))  
     if hordeNeighbors.length == 0 then Vector2.Zero
         else {
             val avgVel =hordeNeighbors.mapVector2(b => b.velocity).sum / hordeNeighbors.length.toFloat
             avgVel - thisBoid.velocity} / 10f
 
-
-//Feel free anything else you feel is necessary for this class :)
 

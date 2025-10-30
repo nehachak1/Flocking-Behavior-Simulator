@@ -12,8 +12,10 @@ class BoidTest extends munit.FunSuite:
   
   test("world with single hunter, no forces"):
     runTestCase("72_singleHunterNoForces")
+
   test("world with two hordes far apart, all forces"):
     runTestCase("73_twoHordesFarApart")
+    
   test("world with two hordes close, all forces"):
     runTestCase("74_twoHordesClose")
 
